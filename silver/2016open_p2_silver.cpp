@@ -13,11 +13,12 @@ signed main(){
 
   vector<int> larger(n);
   int l = 0, r = 0;
-  for (; l < n; l++){
-    while (r < n && a[r]-a[l]<=k){
-      r++;
+  while (l < n && r < n){
+    if (a[r]-a[l] <= k) r++;
+    else{
+      larger[l] = r-l;
+      l++
     }
-    larger[l] = r-l;
   }
 
   vector<int> sfx(n+1, -1); // suffix max of the values in larger

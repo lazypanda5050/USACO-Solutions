@@ -1,47 +1,55 @@
 #include <bits/stdc++.h>
+#define P pair<int, int>
 using namespace std;
 
-vector<vector<bool>> connected;
-vector<bool> visited;
+vector<P> cows;
+vector<int> power;
+vector<vector<int>> reachable;
 
-int reachableCows(int c) {
-	visited[c] = true;
-	// we can always reach the initial cow c
-	int reached = 1;
-	for (int nc = 0; nc < connected.size(); nc++) {
-		// make sure we can connect to this cow & it hasn't been reached yet
-		if (!visited[nc] && connected[c][nc]) {
-			visited[nc] = true;
-			reached += reachableCows(nc);
-		}
-	}
-	return reached;
+int floodfill(int cur, vector<bool>& visited){
+    if (visited[cur]) return 0;
+    int ans = 1;
+    visited[cur] = true;
+    
+    for (int cow : reachable[cur]){
+        ans += floodfill(cow, visited);
+    }
+    
+    return ans;
 }
 
-int main() {
+signed main(){
 	freopen("moocast.in", "r", stdin);
 	freopen("moocast.out", "w", stdout);
+    int n;
+    cin >> n;
+    
+    reachable.resize(n);
 
-	int n;
-	cin >> n;
-	vector<int> x(n), y(n);
-	vector<int> power(n);
-	for (int c = 0; c < n; c++) { cin >> x[c] >> y[c] >> power[c]; }
-
-	connected = vector<vector<bool>>(n, vector<bool>(n));
-	for (int i = 0; i < n; i++) {
-		for (int j = 0; j < n; j++) {
-			int distSquared =
-			    ((x[i] - x[j]) * (x[i] - x[j]) + (y[i] - y[j]) * (y[i] - y[j]));
-			connected[i][j] = distSquared <= power[i] * power[i];
-		}
-	}
-
-	int ans = 0;
-	for (int c = 0; c < n; c++) {
-		visited.assign(n, false);
-		ans = max(ans, reachableCows(c));
-	}
-
-	cout << ans << endl;
+    int a,b,p;
+    for (int i = 0; i < n; i++){
+        cin >> a >> b >> p;
+        cows.push_back({a,b});
+        power.push_back(p);
+    }
+    
+    for (int i = 0; i < n; i++){
+        for (int j = 0; j < n; j++){
+            // determine if i can reach j
+            int dist = (cows[i].first-cows[j].first)*(cows[i].first-cows[j].first) +
+                    (cows[i].second-cows[j].second)*(cows[i].second-cows[j].second); // distance (squared)
+            if (dist <= power[i]*power[i]){
+                reachable[i].emplace_back(j);
+            }
+        }
+    }
+    
+    int ans = 0;
+    for (int i = 0; i < n; i++){
+        vector<bool> visited(n, false);
+        
+        ans = max(ans, floodfill(i, visited));
+    }
+    
+    cout << ans << '\n';
 }

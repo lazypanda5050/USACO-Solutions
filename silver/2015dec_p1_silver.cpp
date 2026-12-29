@@ -1,75 +1,70 @@
 #include <bits/stdc++.h>
+#define P pair<int,int>
 using namespace std;
 
-int N;
-int litRooms = 1;
-const int MAX_N = 100;
-bool visited[MAX_N][MAX_N];
-bool lit[MAX_N][MAX_N];
-vector<pair<int, int>> switches[MAX_N][MAX_N];
+int n,m,ans=0;
+vector<vector<bool>> visited;
+vector<vector<bool>> lit;
+vector<vector<vector<P>>> switches;
 
-int dirX[] = {-1, 0, 1, 0};
-int dirY[] = {0, 1, 0, -1};
+void floodfill(int x, int y){
+    //cout << "visiting " << x+1 << ' ' << y+1 << endl;
+    
+    if (x < 0 || x >= n || y < 0 || y >= n) return;
+    if (visited[x][y] || !lit[x][y]) return;
+    //cout << x+1 << ' ' << y+1 << " passed checks" << endl;
+    
+    visited[x][y] = true;
+    
+    for (auto& [r,c] : switches[x][y]){
+        if (!lit[r][c]) {
+            ans++;
+            //cout << "toggled " << r+1 << ' ' << c+1 << " from " << x+1 << ' ' << y+1 << endl;
+        }
+        
+        lit[r][c] = true;
 
-bool checkConnected(int x, int y) {
-	for (int i = 0; i < 4; i++) {
-		int newX = x + dirX[i];
-		int newY = y + dirY[i];
-
-		if (newX < 0 || newY < 0 || newX > N - 1 || newY > N - 1) {
-      continue; 
+        
+        // after lighting a switch, visit the room if adjacent to a visited room
+        if ((r<n-1&&visited[r+1][c]) ||
+            (c<n-1&&visited[r][c+1]) ||
+            (r>0  &&visited[r-1][c]) ||
+            (c>0  &&visited[r][c-1])){
+                // is adjacent
+                floodfill(r,c);
+            }
     }
-
-		if (visited[newX][newY]) { return true; }
-	}
-
-	return false;
+    
+    //cout << "visiting adjacent from " << x+1 << ' ' << y+1 << endl;
+    
+    floodfill(x-1,y); // 0 0 - already visited, return
+    floodfill(x+1,y); // 2 0 - out of bounds, 2 > n
+    floodfill(x,y-1); // 1 -1 - out of bounds, -1 < 0
+    floodfill(x,y+1); // 1 1
 }
 
-void floodfill(int x, int y) {
-	if (x < 0 || y < 0 || x > N - 1 || y > N - 1 || visited[x][y] || !lit[x][y]) {
-		return;
+signed main() {
+    freopen("lightson.in", "r", stdin);
+    freopen("lightson.out", "w", stdout);
+	cin >> n >> m;
+	if (n == 1){
+	    cout << 1 << endl;
+	    return 0;
 	}
-
-	if (!checkConnected(x, y) && !(x == 0 && y == 0)) {
-    return;
-  }
-
-	visited[x][y] = true;
-
-	for (int i = 0; i < 4; i++) {
-    floodfill(x + dirX[i], y + dirY[i])
-  }
-
-	for (int i = 0; i < switches[x][y].size(); i++) {
-		int roomX = switches[x][y][i].first;
-		int roomY = switches[x][y][i].second;
-
-		if (!lit[roomX][roomY]) {
-      litRooms++;
-    }
-
-		lit[roomX][roomY] = true;
-
-		floodfill(roomX, roomY);
-	}
-}
-
-int main() {
-  freopen("lightson.in", "r", stdin);
-  freopen("lightson.out", "w", stdout);
-	int m;
-	cin >> N >> m;
-
-	for (int i = 0; i < m; i++) {
-		int x, y, a, b;
-		cin >> x >> y >> a >> b;
-		switches[x - 1][y - 1].push_back({a - 1, b - 1});
-	}
-
+	visited.resize(n, vector<bool>(n, false));
+	lit.resize(n, vector<bool>(n, false));
+	switches.resize(n, vector<vector<P>>(n));
 	lit[0][0] = true;
 
-	floodfill(0, 0);
-
-	cout << litRooms << endl;
+	for (int i = 0; i < m; i++) {
+		int a,b,c,d;
+		cin >> a >> b >> c >> d;
+		a--,b--,c--,d--;
+		switches[a][b].push_back({c,d});
+	}
+	
+	floodfill(0,0);
+	
+	cout << ans+1 << '\n';
+	
 }
