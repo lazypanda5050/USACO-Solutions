@@ -1,40 +1,82 @@
-#include <iostream>
-#include <algorithm>
+#include <bits/stdc++.h>
+#define P pair<int, int>
 using namespace std;
-#define MAXN 100000
 
-int N;
-int x[MAXN], y[MAXN];
-int cid[MAXN];
-int minl[MAXN];
-int maxr[MAXN];
+class DSU {
+private:
+	vector<int> parent;
 
-bool cmp(int a,int b){
-  if(x[a]==x[b]) return y[a]<y[b];
-  return x[a]<x[b];
-}
+public:
+  int groups;
+	DSU(int n) {
+		parent.resize(n);
+		for (int i = 0; i < n; i++) {
+			parent[i] = i;
+		}
+    groups=n;
+	}
 
+	int find(int x) {
+		if (parent[x] == x) {
+			return x;
+		}
+		return parent[x] = find(parent[x]);
+	}
 
-int main(){
-  freopen("moop.in","r",stdin);
-  freopen("moop.out","w",stdout);
-  cin >> N;
-  for(int i=0;i<N;i++)
-  {
-    cin >> x[i] >> y[i];
-    cid[i] = i;
+	int unite(int x, int y) {
+		int xP = find(x);
+		int yP = find(y);
+		if (xP != yP) {
+			parent[yP] = xP;
+      groups--;
+		}
+
+    return find(yP);
+	}
+};
+
+signed main(){
+  freopen("moop.in", "r", stdin);
+  freopen("moop.out", "w", stdout);
+  int n;
+  cin >> n;
+  // if 2 particles can interact they are part of the same group, ans is # of groups
+  vector<P> particles(n);
+  /*
+   * -1 0
+   * 0 -1
+   * 0 1
+   * 1 0
+   */
+
+  for (int i = 0; i < n; i++){
+    cin >> particles[i].first >> particles[i].second;
   }
-  sort(cid,cid+N,cmp);
-  minl[0] = y[cid[0]];
-  for(int i=1;i<N;i++)
-    minl[i] = min(minl[i-1], y[cid[i]]);
-  maxr[N-1] = y[cid[N-1]];
-  for(int i=N-2;i>=0;i--)
-    maxr[i] = max(maxr[i+1], y[cid[i]]);
-  int ans = 1;
-  for(int i=0;i<N-1;i++)
-    if(minl[i] > maxr[i+1])
-      ans++;
-  cout << ans << '\n';
-}
 
+  sort(particles.begin(), particles.end());
+  // particles[i] is in the same group as particles[j] if particles[i].second <= particles[j].second
+
+  vector<int> minimum(n, INT_MAX); // minimum value in the group that n belongs to
+  DSU dsu(n);
+ 
+  priority_queue<P, vector<P>, greater<P>> pq;
+  for (int i = 0; i < n; i++){
+    int val = particles[i].second; // -1
+    int curMin = val; // -1
+    int curRoot = i; // 1
+    while (!pq.empty() && pq.top().first <= val){
+      auto [newMin, node] = pq.top();
+      pq.pop();
+
+      int root = dsu.find(node);
+      curMin = min(curMin, minimum[root]);
+      curRoot = dsu.unite(curRoot, node);
+    }
+
+    minimum[curRoot] = min(minimum[curRoot], curMin); // 0
+    pq.push({minimum[curRoot], curRoot}); // 0
+    // cout << minimum[curRoot] << ' ' << curRoot << endl;
+  }
+
+  cout << dsu.groups << '\n';
+}
