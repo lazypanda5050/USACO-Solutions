@@ -31,7 +31,7 @@ signed main(){
     freopen("pails.in", "r", stdin);
     freopen("pails.out", "w", stdout);
     cin >> x >> y >> k >> m;
-    cout << x << ' ' << y << ' ' << k << ' ' << m << endl;
+    //cout << x << ' ' << y << ' ' << k << ' ' << m << endl;
     visited.resize(x+1,vector<vector<bool>>(y+1,vector<bool>(k+1,false)));
     floodfill(0,0,0);
     
