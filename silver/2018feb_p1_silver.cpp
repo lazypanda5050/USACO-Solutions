@@ -25,7 +25,7 @@ signed main(){
     int cur = 0;
     
     for (const auto& [pos, val] : chosen){
-        long long gap = (pos - cur)*(rb-rf);
+        long long gap = (pos - cur)*(rf-rb);
         ans += gap*val;
         cur = pos;
     }
