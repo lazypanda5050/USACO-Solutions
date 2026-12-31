@@ -1,38 +1,38 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-  freopen("shuffle.in", "r", stdin);
-  freopen("shuffle.out", "w", stdout);
-
-  long long n;
-  cin >> n;
-  vector<long long> shuffle(n);
-  vector<long long> afterShuffle(n);
-  for (int i = 0; i < n; i++){
-    cin >> shuffle[i];
-    shuffle[i]--;
-    afterShuffle[shuffle[i]]++;
-  }
-
-  long long ans = n;
-  queue<long long> emptySpots;
-
-  for (int i = 0; i < n; i++){
-    if (afterShuffle[i] == 0){
-      emptySpots.push(i);
-      ans--;
+signed main(){
+    freopen("shuffle.in", "r", stdin);
+    freopen("shuffle.out", "w", stdout);
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    vector<int> b(n,0); // number of spots that go to position i after a shuffle
+    
+    for (int i = 0; i < n; i++){
+        cin >> a[i];
+        b[--a[i]]++;
     }
-  }
-
-  while (!emptySpots.empty()){
-    long long cur = emptySpots.front(); emptySpots.pop();
-
-    if (--afterShuffle[shuffle[cur]] == 0){
-      emptySpots.push(shuffle[cur]);
-      ans--;
+    
+    queue<int> q;
+    int ans = n;
+    
+    for (int i = 0; i < n; i++){
+        if (!b[i]){
+            q.push(i);
+            ans--;
+        }
     }
-  }
-
-  cout << ans << '\n';
+    
+    while (!q.empty()){
+        int cur = q.front(); q.pop(); // a spot that is empty
+        
+        b[a[cur]]--;
+        if (b[a[cur]] == 0){
+            q.push(a[cur]);
+            ans--;
+        }
+    }
+    
+    cout << ans << '\n';
 }

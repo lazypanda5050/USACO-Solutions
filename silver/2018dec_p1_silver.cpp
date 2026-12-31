@@ -1,56 +1,52 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int n, m, c;
-vector<int> arrivals;
+int n,m,c;
+vector<int> cows;
 
-bool check(int k) {
-	int bus = 0;   // number of buses needed
-	int cow = 0;   // current cow
-	int lcow = 0;  // earliest cow on this bus
+bool check(int maxWait){
+    // can you assign buses such that maxWait >= maximum waiting time
+    int buses = 0;
+    int cur = 0;
+    int earliest = 0;
+    
+    while (cur < n){
+        if (cur == earliest) buses++;
 
-	while (cow < n) {
-		if (cow == lcow) { bus++; }
-
-		// can't satisfy time constraint by adding this cow
-		if (arrivals[cow] - arrivals[lcow] > k) {
-			lcow = cow;
-			// can't fit this cow in the bus
-		} else if (cow - lcow + 1 == c) {
-			lcow = ++cow;
-			// add this cow to the current bus
-		} else {
-			cow++;
-		}
-	}
-	return bus <= m;
+        if (cows[cur]-cows[earliest] <= maxWait && cur-earliest+1 <= c){
+            // assign the cow to this bus
+            cur++;
+        }
+        else{
+            // asign it to the next bus
+            earliest = cur;
+        }
+    }
+    
+    return buses <= m;
 }
 
-int main() {
+signed main(){
 	freopen("convention.in", "r", stdin);
 	freopen("convention.out", "w", stdout);
 
 	cin >> n >> m >> c;
-	arrivals.resize(n);
+	cows.resize(n);
 
 	for (int i = 0; i < n; i++) {
-        cin >> arrivals[i];
+        cin >> cows[i];
     }
 
-	// sort by arrival time to process cows in order
-	sort(arrivals.begin(), arrivals.end());
+	sort(cows.begin(), cows.end());
 
-	int lo = 0;
-	int hi = arrivals[n - 1] - arrivals[0];
+	int l = 0;
+	int r = cows[n - 1] - cows[0];
 
-	while (lo < hi) {
-		int mid = lo + (hi - lo) / 2;
+	while (l < r) {
+		int mid = l + (r - l) / 2;
 
-		if (check(mid)) {
-			hi = mid;
-		} else {
-			lo = mid + 1;
-		}
+		if (check(mid)) r = mid;
+		else l = mid+1;
 	}
-	cout << lo << endl;
+	cout << l << endl;
 }
