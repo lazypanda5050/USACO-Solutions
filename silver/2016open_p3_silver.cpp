@@ -1,68 +1,63 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int n,m;
-
-int nodesVisited = 0;
+int n,m,barnsVisited=0,barnsClosed=0;
 vector<bool> visited;
-vector<vector<int>> adj;
 vector<bool> closed;
+vector<vector<int>> adj;
 
-void dfs(int cur){
-  if (visited[cur] || closed[cur]){
-    return;
-  }
-  nodesVisited++;
-  visited[cur] = true;
-
-  for (int neighbor : adj[cur]){
-    dfs(neighbor);
-  }
+void floodfill(int cur){
+    if (visited[cur] || closed[cur]) return;
+    //cout << "visiting " << cur << endl;
+    
+    visited[cur] = true;
+    barnsVisited++;
+    
+    for (int barn : adj[cur]){
+        floodfill(barn);
+    }
 }
 
-int main(){
-  freopen("closing.in", "r", stdin);
-  freopen("closing.out", "w", stdout);
-  cin >> n >> m;
-  adj.resize(n);
-  visited.resize(n);
-  closed.resize(n);
-
-  for (int i = 0; i < m; i++){
-    int a,b;
-    cin >> a >> b;
-    a--, b--;
-    adj[a].push_back(b);
-    adj[b].push_back(a);
-  }
-
-  vector<int> order(n);
-  for (int i = 0; i < n; i++){
-    cin >> order[i];
-    order[i]--;
-  }
-  
-  dfs(0);
-  if (nodesVisited == n){
-    cout << "YES\n";
-  }
-  else{
-    cout << "NO\n";
-  }
-
-  for (int i = 0; i < n-1; i++){
-    nodesVisited = 0;
-    closed[order[i]] = true;
-    fill(visited.begin(), visited.end(), false);
-
-    // start from a node that is guarenteed to be open
-    dfs(order[n-1]);
-
-    if (nodesVisited == n-i-1){
-      cout << "YES\n";
+void solve(int start){
+    floodfill(start);
+    
+    if (barnsVisited == n-barnsClosed){
+        cout << "YES\n";
     }
     else{
-      cout << "NO\n";
+        cout << "NO\n";
     }
-  }
+}
+
+signed main(){
+    freopen("closing.in", "r", stdin);
+    freopen("closing.out", "w", stdout);
+    cin >> n >> m;
+    visited.resize(n, false);
+    closed.resize(n, false);
+    adj.resize(n);
+    for (int i = 0; i < m; i++){
+        int a,b;
+        cin >> a >> b;
+        a--,b--;
+        adj[a].emplace_back(b);
+        adj[b].emplace_back(a);
+    }
+    
+    vector<int> closing(n);
+    for (int i = 0; i < n; i++){
+        cin >> closing[i];
+        closing[i]--;
+    }
+    
+    solve(closing[n-1]);
+    
+    for (int i = 0; i < n-1; i++){
+        barnsVisited=0;
+        fill(visited.begin(), visited.end(), false);
+        barnsClosed++;
+        closed[closing[i]] = true;
+        //cout << "closed " << closing[i] << endl;
+        solve(closing[n-1]);
+    }
 }

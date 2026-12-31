@@ -1,76 +1,75 @@
 #include <bits/stdc++.h>
+#define P pair<int, int>
 using namespace std;
 
-signed main() {
-  freopen("reduce.in", "r", stdin);
-  freopen("reduce.out", "w", stdout);
+signed main(){
+    freopen("reduce.in", "r", stdin);
+    freopen("reduce.out", "w", stdout);
+    int n;
+    cin >> n;
 
-  long long n;
-  cin >> n;
+    vector<P> cows(n);
+    vector<P> ax(n);
+    vector<P> ay(n);
 
-  vector<pair<long long, long long>> cows(n);
-  vector<pair<long long, long long>> x(n), y(n);
-
-  for (long long i = 0; i < n; i++) {
-    cin >> cows[i].first >> cows[i].second;
-    x[i] = {cows[i].first, i};
-    y[i] = {cows[i].second, i};
-  }
-
-  sort(x.begin(), x.end());
-  sort(y.begin(), y.end());
-
-  vector<long long> candidates;
-  for (long long i = 0; i < 4; i++) {
-    candidates.push_back(x[i].second);
-    candidates.push_back(x[n - 1 - i].second);
-    candidates.push_back(y[i].second);
-    candidates.push_back(y[n - 1 - i].second);
-  }
-
-  sort(candidates.begin(), candidates.end());
-  candidates.erase(unique(candidates.begin(), candidates.end()), candidates.end());
-
-  long long k = candidates.size();
-  long long ans = LLONG_MAX;
-
-  for (long long i = 0; i < k; i++) {
-    for (long long j = i + 1; j < k; j++) {
-      for (long long l = j + 1; l < k; l++) {
-        long long r1 = candidates[i], r2 = candidates[j], r3 = candidates[l];
-
-        long long minX = 0, maxX = 0, minY = 0, maxY = 0;
-
-        for (long long p = 0; p < n; p++) {
-          if (x[p].second != r1 && x[p].second != r2 && x[p].second != r3) {
-            minX = x[p].first;
-            break;
-          }
-        }
-        for (long long p = n - 1; p >= 0; p--) {
-          if (x[p].second != r1 && x[p].second != r2 && x[p].second != r3) {
-            maxX = x[p].first;
-            break;
-          }
-        }
-        for (long long p = 0; p < n; p++) {
-          if (y[p].second != r1 && y[p].second != r2 && y[p].second != r3) {
-            minY = y[p].first;
-            break;
-          }
-        }
-        for (long long p = n - 1; p >= 0; p--) {
-          if (y[p].second != r1 && y[p].second != r2 && y[p].second != r3) {
-            maxY = y[p].first;
-            break;
-          }
-        }
-
-        ans = min(ans, (maxX - minX) * (maxY - minY));
-      }
+    for (int i = 0; i < n; i++){
+        cin >> cows[i].first >> cows[i].second;
+        ax[i].first = cows[i].first;
+        ay[i].first = cows[i].second;
+        ax[i].second = i;
+        ay[i].second = i;
     }
-  }
+    
+    sort(ax.begin(), ax.end()); // 1 4 7 8 10 50
+    sort(ay.begin(), ay.end()); // 1 7 8 9 12 100
 
-  cout << ans << '\n';
-  return 0;
+    set<int> candidates; // {0, 1, 2, 3, 4, 5}
+    for (int i = 0; i < n; i++){
+        int x = cows[i].first;
+        int y = cows[i].second;
+        
+        P xp = {x,i};
+        P yp = {y,i};
+        
+        if (xp <= ax[2] || yp <= ay[2] || xp >= ax[n-3] || yp >= ay[n-3]){
+            candidates.insert(i);
+        }
+    }
+    
+    // brute force candidates
+    int l = candidates.size(); // 6
+    int ans = INT_MAX;
+    for (auto i = candidates.begin(); i != candidates.end(); i++){
+        for (auto j = next(i); j != candidates.end(); j++){
+            for (auto k = next(j); k != candidates.end(); k++){
+                int c1 = *i;
+                int c2 = *j;
+                int c3 = *k;
+                
+                //cout << c1 << ' ' << c2 << ' ' << c3 << " has area ";
+                
+                int minX = INT_MAX;
+                int maxX = INT_MIN;
+                int minY = INT_MAX;
+                int maxY = INT_MIN;
+                
+                for (int c = 0; c < n; c++){
+                    const auto& [x,y] = cows[c];
+                    
+                    if (c == c1 || c == c2 || c == c3) continue;
+                    
+                    minX = min(minX, x);
+                    maxX = max(maxX, x);
+                    minY = min(minY, y);
+                    maxY = max(maxY, y);
+                }
+
+                int area = (maxX-minX)*(maxY-minY);
+                //cout << area << endl;
+                    
+                ans = min(ans, area);
+            }
+        }
+    }
+    cout << ans << '\n';
 }

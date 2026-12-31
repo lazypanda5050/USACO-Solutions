@@ -1,53 +1,50 @@
 #include <bits/stdc++.h>
+#define ll long long
 using namespace std;
 
 struct Log{
-  int day, cow, change;
+    ll day, cow, change;
 };
 
 signed main(){
-  freopen("measurement.in", "r", stdin);
-  freopen("measurement.out", "w", stdout);
-  int n,g;
-  cin >> n >> g;
-  vector<Log> log(n);
-  map<int, int> cows;
-  for (auto& l : log){
-    cin >> l.day >> l.cow >> l.change;
-    cows[l.cow] = g;
-  }
-
-  sort(log.begin(), log.end(), [](const Log& a, const Log& b){
-      return a.day < b.day;
+    freopen("measurement.in", "r", stdin);
+    freopen("measurement.out", "w", stdout);
+    ll n,g;
+    cin >> n >> g;
+    
+    vector<Log> log;
+    unordered_map<ll, ll> cows;
+    for (ll i = 0; i < n; i++){
+        ll a,b,c;
+        cin >> a >> b >> c;
+        log.push_back({a,b,c});
+        cows[log[i].cow] = g;
+    }
+    
+    sort(log.begin(), log.end(), [](Log& a, Log& b){
+       return a.day < b.day; 
     });
+    
+    map<ll, ll> production; // {amount, cows that produce amount}
+    production[g] = n;
+    
+    ll ans = 0;
+    for (Log l : log){
+        ll amt = cows[l.cow];
+        ll count = production[amt];
+        bool wasTop = (amt == production.rbegin()->first);
 
-  map<int, int> prod{{g,n}};
+        production[amt]--;
+        if (production[amt] == 0) production.erase(amt);
 
-  int ans = 0;
-  for (Log l : log){
-    int milk = cows[l.cow];
-    bool wasTop = milk == prod.rbegin()->first;
-    int prevCount = prod[milk];
-
-    prod[milk]--;
-    if (prod[milk] == 0) prod.erase(milk);
-
-    milk += l.change;
-    cows[l.cow] = milk;
-    prod[milk]++;
-
-    bool isTop = milk == prod.rbegin()->first;
-    int cur = prod[milk];
-
-    if (wasTop){
-      if (isTop && cur == prevCount) continue;
-
-      ans++;
+        ll newAmt = amt+l.change;
+        cows[l.cow] = newAmt;
+        production[newAmt]++;
+        bool isTop = (newAmt == production.rbegin()->first);
+        ll newCount = production[newAmt];
+        
+        if (wasTop != isTop || (wasTop && isTop && newCount != count)) ans++;
     }
-    else if (isTop){
-      ans++;
-    }
-  }
-
-  cout << ans << '\n';
+    
+    cout << ans << '\n';
 }
