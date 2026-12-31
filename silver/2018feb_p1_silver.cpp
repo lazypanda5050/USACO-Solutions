@@ -14,7 +14,7 @@ signed main(){
     
     int curMax = 0;
     vector<P> chosen;
-    for (int i = n-1; i >= 0; i++){
+    for (int i = n-1; i >= 0; i--){
         curMax = max(curMax, stops[i].second);
         if (curMax == stops[i].second) chosen.push_back(stops[i]);
     }
