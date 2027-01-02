@@ -1,57 +1,68 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-struct Event{
-  int t;
-  bool start; // true if start false if end
+struct Event {
+  int time;
+  bool start;
   int id;
 };
 
-int main(){
+signed main(){
   freopen("lifeguards.in", "r", stdin);
   freopen("lifeguards.out", "w", stdout);
   int n;
   cin >> n;
-  int a,b;
+
   vector<Event> events;
   for (int i = 0; i < n; i++){
+    int a,b;
     cin >> a >> b;
     events.push_back({a,true,i});
     events.push_back({b,false,i});
   }
 
   sort(events.begin(), events.end(), [](const Event& a, const Event& b){
-    if (a.t == b.t) return a.start > b.start;
-    return a.t < b.t;
-      });
+    return a.time < b.time;
+  });
 
-  vector<int> alone(n, 0);
+  unordered_set<int> active;
+  vector<int> alone(n,0);
+  pair<int, int> aloneTime; // {id, start time}
+  int emptyTime=events[0].time; // start of the empty time segment
+  int totalTime = events[2*n-1].time-events[0].time;
 
-  set<int> active;
-  int prevTime = 0;
-  int totalTime = 0;
-
-  for (Event& e : events){
-    int curTime = e.t;
-
-    if (active.size() > 0){
-      totalTime += curTime-prevTime;
-    }
-
-    if (active.size() == 1){
-      alone[*active.begin()] += curTime-prevTime;
-    }
-
+  for (Event e : events){
     if (e.start){
       active.insert(e.id);
+      if (active.size() == 2){
+        // ended an alone segment
+        alone[aloneTime.first] += e.time - aloneTime.second;
+      }
+      else if (active.size() == 1){
+        // ended empty segment, start alone segment
+        totalTime -= e.time-emptyTime;
+        aloneTime = {e.id, e.time};
+      }
     }
     else{
       active.erase(e.id);
+      if (active.size() == 1){
+        // start alone segment
+        aloneTime = {*active.begin(), e.time};
+      }
+      else if (active.empty()){
+        // start empty segment, end alone segment
+        emptyTime = e.time;
+        alone[aloneTime.first] += e.time-aloneTime.second;
+      }
     }
-    prevTime = curTime;
   }
 
-  int ans = *min_element(alone.begin(), alone.end());
+  int ans = INT_MAX;
+  for (int i : alone){
+    ans = min(ans, i);
+  }
 
   cout << totalTime-ans << '\n';
 }
+
