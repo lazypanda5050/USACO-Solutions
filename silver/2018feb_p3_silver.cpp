@@ -1,48 +1,50 @@
 #include <bits/stdc++.h>
+#define ll long long
+#define P pair<ll,ll>
 using namespace std;
 
-int main(){
+vector<P> manure;
+
+ll check(ll y){
+  ll ans = 0;
+  for (P i : manure){
+    ll a = i.first, b = i.second, x = 0;
+    ans += min(abs(b-a), abs(a-x)+abs(b-y));
+  }
+
+  return ans;
+}
+
+signed main(){
   freopen("teleport.in", "r", stdin);
   freopen("teleport.out", "w", stdout);
-  int n;
-  cin >> n;
-  vector<pair<int, int>> a(n+1);
-  map<int, long long> slope;
-
-  slope[0] = 0;
-
-  long long total = 0;
-  for (int i = 1; i <= n; i++) {
-    cin >> a[i].first >> a[i].second;
-    if (slope.find(a[i].first) == slope.end()) {
-      slope[a[i].first] = 0;
-    }
-    if (slope.find(a[i].second) == slope.end()) {
-      slope[a[i].second] = 0;
-    }
-    int dist = abs(a[i].first - a[i].second);
-    total += dist;
-    int dist2 = abs(a[i].first);
-    if (dist2 < dist) {
-      slope[a[i].second - (dist - dist2) + 1]--;
-      slope[a[i].second + 1] += 2;
-      slope[a[i].second + (dist - dist2) + 1]--;
-    }
+  ll n; cin >> n;
+  ll a,b;
+  ll minVal = LLONG_MAX, maxVal = LLONG_MIN;
+  for (ll i = 0; i < n; i++){
+    cin >> a >> b;
+    manure.push_back({a,b});
+    minVal = min(minVal, min(a,b));
+    maxVal = max(maxVal, max(a,b));
   }
-  long long ans = total;
-  long long sumslopes = 0;
-  long long delta = 0;
-  int prv = -(1<<30);
-  for (auto x : slope) {
-    if (prv != -(1<<30)) {
-      sumslopes += delta * (x.first - prv);
-    }
-    delta += x.second;
-    prv = x.first;
 
-    ans = min(ans, total + sumslopes);
+  ll l = minVal;
+  ll r = maxVal;
+
+  while (r-l > 3){
+    ll mid1 = l+(r-l)/3;
+    ll mid2 = r-(r-l)/3;
+    ll res1 = check(mid1);
+    ll res2 = check(mid2);
+
+    if (res1 <= res2) r = mid2;
+    if (res1 >= res2) l = mid1;
+  }
+
+  ll ans = LLONG_MAX;
+  for (ll i = l; i <= r; i++){
+    ans = min(ans, check(i));
   }
 
   cout << ans << '\n';
-  return 0;
 }
